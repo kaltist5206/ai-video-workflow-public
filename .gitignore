@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+outputs/
+upload/
+uploads/
+*.mp4
+*.mp3
+*.zip
+*.log
+.codex/
+.vscode/
+
+# Windows launcher and local build output
+.launcher.*
+runtime/
+dist/
+
+# Per-machine MCP settings and local teaching material
+MCP-config.json
+mcp-inbox/
