@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file:; base-uri 'none'">
+<title>独立练习 · 微课</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:2.5vw;max-width:1180px;background:#f5f5ee;color:#173e3a;font:16px/1.6 'Microsoft YaHei',sans-serif}main{display:grid;grid-template-columns:2fr 1fr;gap:20px}aside{background:#fff;border-radius:14px;padding:20px;min-width:0;overflow-wrap:anywhere}video{width:100%;border-radius:10px;background:#101f21}textarea,button{font:inherit;border-radius:6px;padding:10px}textarea{width:100%;margin:12px 0;border:1px solid #b7cbc7}button{cursor:pointer;border:1px solid #226455;background:#fff;color:#175448;margin:4px}button.primary{background:#175448;color:white}h1,h2{line-height:1.4}small{color:#586c68}#chapters button{font-size:14px}#response{white-space:pre-wrap;background:#ebf6ef;padding:10px} @media(max-width:760px){main{display:block}h1{font-size:24px}}
+</style></head>
+<body><small>微课　/　独立练习</small><h1 id="title"></h1><p id="goal"></p>
+<main><div><video controls playsinline id="video" src="screening.mp4" poster="cover.jpg"></video>
+<p><label><input type="checkbox" checked id="auto"> 在练习处暂停，等我作答</label></p><small id="file">完整解压交付包后打开本页，保留同目录下的 screening.mp4。记录只保存到本地。</small></div>
+<aside><div id="nav"><b>课程章节</b><p id="chapters"></p></div>
+<div id="task" hidden><b>先独立判断</b><p id="prompt"></p><textarea id="answer" placeholder="写下判断和依据" rows="4"></textarea>
+<button id="compare" class="primary">记录并对照讲解</button><p id="response" hidden></p>
+<button id="again">回看示范</button><button id="resume">看后续讲解</button></div>
+<p id="progress" role="status"></p><button id="save" disabled>保存练习记录</button>
+</aside></main>
+<script>
+const lesson=__LESSON__, $=id=>document.getElementById(id), v=$('video');
+let gate=null,seen=new Set(),historyLog=[];
+$('title').textContent=lesson.title;$('goal').textContent=lesson.goal;
+function leave(){gate=null;$('task').hidden=true;$('nav').hidden=false}
+function seek(t){leave();v.currentTime=t;v.play()}
+for(const row of lesson.chapters){const b=document.createElement('button');b.textContent=row.title;b.onclick=()=>{seen.clear();seek(row.start)};$('chapters').append(b)}
+v.ontimeupdate=()=>{
+ if(gate||!$('auto').checked||v.seeking)return;
+ const q=lesson.tasks.find(q=>!seen.has(q.start)&&v.currentTime>=q.start&&v.currentTime<q.end);
+ if(!q)return;
+ gate=q;seen.add(q.start);v.pause();$('nav').hidden=true;$('task').hidden=false;
+ $('prompt').textContent=q.question;$('answer').value='';$('response').hidden=true;$('compare').disabled=false;
+};
+v.onplay=()=>{if(gate)v.pause()};
+v.onseeking=()=>{if(gate&&(v.currentTime<gate.start||v.currentTime>=gate.end))leave()};
+v.onended=()=>{seen.clear();leave()};
+$('auto').onchange=()=>{if(gate&&!$('auto').checked)leave()};
+$('again').onclick=()=>{seen.delete(gate.start);seek(gate.review)};
+$('resume').onclick=()=>seek(gate.end);
+$('compare').onclick=()=>{
+ if(!$('answer').value.trim()){$('answer').focus();return}
+ historyLog.push([gate.start+' 秒　'+gate.question,'我的回答　'+$('answer').value,'讲师反馈　'+gate.feedback].join('\n'));
+ $('response').textContent=gate.feedback;$('response').hidden=false;$('compare').disabled=true;
+ $('progress').textContent='已记录 '+historyLog.length+' 次回答，请自行核对依据。';$('save').disabled=false
+};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[lesson.title,...historyLog].join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='练习记录.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+v.onerror=()=>{$('file').textContent='请先完整解压交付包，确认本页与 screening.mp4 位于同一目录。'};
+</script></body></html>

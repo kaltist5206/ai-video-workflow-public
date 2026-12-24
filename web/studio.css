@@ -1,0 +1,23 @@
+#studio [hidden],#unitPlan[hidden],#unitPlan [hidden]{display:none!important}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mode-grid label{position:relative;margin:0;background:white;padding:18px;border:1px solid #ccd8d0;border-radius:14px;cursor:pointer}
+.mode-grid label:has(:checked){background:#e5f1e8;box-shadow:inset 0 0 0 2px #136052;border-color:transparent}
+.mode-grid label:focus-within{outline:3px solid #d19244}
+.mode-grid input{position:absolute;right:13px;top:12px;width:16px;height:16px;accent-color:#14564b}
+.mode-grid svg{display:block;height:44px;stroke:#14564b;stroke-width:2.5;stroke-linejoin:round;fill:none;stroke-linecap:round;margin-bottom:8px}
+.mode-grid svg .touch{stroke:#b75a1b}
+.mode-grid b{font-size:20px}
+.mode-grid span,.tip,#studioStatus,#submitStatus{display:block;font-size:14px;font-weight:400;color:#47665d}
+#studioStatus:empty,#submitStatus:empty{display:none}
+#studioStatus,#submitStatus{margin:10px 0;color:#95400a}
+#studio .check{font-size:15px;align-items:flex-start}#studio .check input{margin-top:5px}
+#studio input[type=file]{font-size:15px}
+#studio input::file-selector-button{border:0;color:#0d5948;border-radius:4px;padding:7px 14px;margin-right:12px}
+#unitPlan{overflow-wrap:anywhere}
+#unitList article{border-top:1px solid #cedbd4;padding:16px 0}
+#unitList img{display:block;width:100%;border:1px solid #dde2d9;margin-bottom:10px;border-radius:5px}
+#unitList small,#unitList details{font-size:14px;color:#53695f}
+#unitList .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#issues{font-size:14px;color:#8e421b;padding-left:18px}
+.old-tools>summary{display:block;text-align:center;padding:12px;background:#ebece3;color:#32534a;border-radius:8px;cursor:pointer}
+@media(max-width:600px){.mode-grid{gap:5px}.mode-grid label{padding:11px 8px}.mode-grid b{font-size:16px}.mode-grid span{font-size:12px}.mode-grid svg{height:29px}.mode-grid input{right:5px;top:4px;width:13px;height:13px}#unitList .strip{display:block}#studio input{min-width:0}}

@@ -1,0 +1,16 @@
+{
+  "version": "1.16.0",
+  "presentation": {"style": "illustrated", "dynamic_lessons": true, "teaching_diagrams": true, "relation_planning": true, "director": true, "lesson_pages": true},
+  "timeline": {"version": 1, "answer_pause_seconds": 2},
+  "generated_media": {"default_mode": "auto", "max_images": 1, "max_videos": 1, "seconds": 4,
+    "smart": {"max_images": 4, "max_videos": 1}},
+  "targets": {"1-2分钟": 90, "2-4分钟": 180, "5-10分钟": 360},
+  "nodes": [
+    {"id":"plan","type":"storyboard"},
+    {"id":"voice","type":"narration"},
+    {"id":"art","type":"visuals"},
+    {"id":"film","type":"render"},
+    {"id":"check","type":"quality"}
+  ],
+  "edges":[["plan","voice"],["plan","art"],["voice","film"],["art","film"],["film","check"]]
+}

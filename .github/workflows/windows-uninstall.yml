@@ -1,0 +1,23 @@
+name: Windows uninstall
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Uninstall.cmd'
+      - 'uninstall.py'
+      - 'tools/build_windows.py'
+      - 'tools/build_removal.py'
+      - 'tools/check_windows_removal.py'
+      - '.github/workflows/windows-uninstall.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -X utf8 -m tools.check_windows_removal

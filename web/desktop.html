@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微课制作台 · 桌面版</title>
+<link rel="icon" href="/static/desktop.svg">
+<link rel="stylesheet" href="/static/desktop.css">
+<script defer src="/static/desktop.js"></script>
+</head>
+<body>
+<header>
+  <strong><img alt="" src="/static/desktop.svg" width="34" height="34">微课制作台</strong>
+  <nav aria-label="桌面导航"><button id="create" aria-current="page">制作课程</button><button id="library">我的作品</button><button id="settings">更新与验证</button></nav>
+  <span id="version"></span><button id="quit" title="退出应用" aria-label="退出应用"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M12 2v10M7 5a9 9 0 1 0 10 0"/></svg></button>
+</header>
+<iframe id="content" title="课程工作区" src="/"></iframe>
+<main id="desk" hidden>
+  <div class="wrap">
+    <div class="title"><h1>更新与验证</h1><a href="https://github.com/kaltist5206/ai-video-workflow-public/releases/latest" rel="noopener noreferrer" target="_blank">查看发布说明 ↗</a></div>
+    <section class="hero">
+      <div><small>当前安装版本</small><h2 id="current">正在连接</h2>
+        <p id="source">稳定版 · Windows x64</p>
+      </div>
+      <div class="buttons"><button id="check">检查更新</button><button class="ghost" id="choose">选择本地升级包</button></div>
+      <input type="file" id="zip" accept=".zip" hidden>
+    </section>
+    <p>更新来自 GitHub 公开发行版，无需登录。也可在发布页下载 windows-fix 升级包，保留 ZIP 格式导入。</p>
+    <div id="alert" role="status" aria-live="polite" hidden></div>
+    <section class="offer" id="offer" hidden>
+      <div><b id="target"></b><p id="hash"></p></div>
+      <button id="apply">更新并重启</button>
+    </section>
+    <section class="panel">
+      <div class="title"><h2>本机环境验证</h2><button id="test" class="thin">重新验证</button></div>
+      <p id="detail">通过本机 MCP 执行检查，不渲染课程，不请求付费服务。</p>
+      <dl>
+        <div><dt>制作服务</dt><dd id="service">待检查</dd></div>
+        <div><dt>MCP 工具</dt><dd id="tools">待检查</dd></div>
+        <div><dt>视频工具</dt><dd id="ffmpeg">待检查</dd></div>
+        <div><dt>离线配音</dt><dd id="voice">待检查</dd></div>
+      </dl>
+      <div class="tip"><div><b>在 AiWork 核对版本</b><p id="host">更新后重新连接微课 MCP，在新对话中验证。</p></div><button id="copy" class="thin">复制验证指令</button></div>
+    </section>
+    <div class="footer"><p id="work">保留密钥、作品、导入素材及客户端配置。</p><div class="buttons"><button id="restore" hidden></button><button id="restart">重启制作台</button></div></div>
+  </div>
+</main>
+<dialog id="confirm"><h2 id="question"></h2><p id="warning"></p><div class="buttons"><button id="cancel" class="thin">取消</button><button id="proceed">确认</button></div></dialog>
+</body></html>

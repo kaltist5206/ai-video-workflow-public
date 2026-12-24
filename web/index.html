@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>微课制作台</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/studio.css" />
+    <script defer src="/static/studio.js"></script>
+    <script defer src="/static/form.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <nav class="masthead">
+          <h1>微课制作台</h1>
+          <a class="library-link" href="/library">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="15" rx="3"></rect>
+              <path d="M10 9v7l6-3.5z" fill="currentColor" stroke="none"></path>
+            </svg>我的作品
+          </a>
+        </nav>
+        <details class="settings">
+          <summary>{{services}} · 配置检查</summary>
+          <ul>{{checks}}</ul>
+          <p>要使用方舟配图和视频，在项目目录双击 Settings.cmd，填写 ARK_API_KEY。如需在线配音，另设 TTS_API_URL 和 TTS_API_KEY。保存后重启制作台。</p>
+          <p>卸载 Windows 免安装版时，请先退出制作台和 MCP，再双击安装目录的 Uninstall.cmd。作品、素材和本地配置会保留。</p>
+          <p>只检查本机设置，不会发送请求。模型权限、地区和余额请到对应控制台核对。在线服务可能计费。</p>
+        </details>
+      </header>
+      <form id="studio" action="/studio/prepare" method="post" enctype="multipart/form-data">
+        <div class="mode-grid" aria-label="选择课程模式">
+          <label><input type="radio" name="mode" value="standard" checked><svg viewBox="0 0 80 54"><rect x="5" y="4" width="54" height="36" rx="3"/><path d="M32 40v9M20 49h24M14 15h25M14 23h15M14 30h18"/><path class="touch" d="M44 28V17l11 6zM66 18q8 6 0 12M71 12q15 12 0 24"/></svg><b>标准模式</b><span>原页翻页 · 逐页配音</span></label>
+          <label><input type="radio" name="mode" value="advanced"><svg viewBox="0 0 80 54"><rect x="5" y="12" width="60" height="38" rx="3"/><path d="M6 41l15-15 10 9 8-7 15 14M18 12v38M54 26v24"/><path class="touch" d="M59 2q1 11 13 12-12 2-13 13-2-11-14-13Q57 13 59 2z"/></svg><b>进阶模式</b><span>编导设计 · AI 图与视频</span></label>
+          <label><input type="radio" name="mode" value="simple"><svg viewBox="0 0 80 54"><path d="M5 42q25-14 16 0t20 0M38 36l7-15L65 3q9-3 9 8L52 31zM45 21l7 10M61 8l8 9"/><path class="touch" d="M14 28q2-9-5-12a11 11 0 1 1 16 0q-5 4-4 12zM15 33h5"/></svg><b>精简模式</b><span>简笔画讲解 · AI 配音</span></label>
+        </div>
+        <section>
+          <h2 id="modeTitle">按原稿讲授</h2><p id="modeHelp"></p>
+          <label><span id="materialLabel">上传 PPT 或导出的 PDF</span><input type="file" name="material" accept=".ppt,.pptx,.pdf" required></label>
+          <div data-mode="standard">
+            <label>逐页讲稿 · 留空使用 PPTX 讲者备注<textarea name="script" rows="4" placeholder="第1页：今天我们要解决一个问题。&#10;第2页：先看这份记录。"></textarea></label>
+            <label>或上传讲稿文件<input type="file" name="script_file" accept=".txt,.md,.docx"></label>
+          </div>
+          <div data-mode="creative" hidden>
+            <label>或粘贴材料<textarea rows="5" name="text" placeholder="按段落粘贴原文，保留案例、事实、条件和例外。"></textarea></label>
+            <label><span id="requestLabel"></span><textarea name="brief" rows="3" maxlength="2500"></textarea></label>
+            <div class="pair"><label>受众<input name="audience" value="员工" maxlength="150"></label>
+              <label>参考时长<select name="duration"><option>1-2分钟</option><option>2-4分钟</option><option>5-10分钟</option></select></label></div>
+            <details><summary>补录图片里的规则和数据</summary><textarea name="observations" rows="3" placeholder="P08：首次请求返回零。每页一行。"></textarea></details>
+            <label class="check"><input name="author_ai" type="checkbox" value="true">使用 DeepSeek 编课，将材料文字、备注与要求发给服务商，可能计费</label>
+            <p class="tip">不勾选时仅按原文组织，复杂要求请用智能编课或公司 MCP 客户端。</p>
+          </div>
+          <div data-mode="advanced" hidden>
+            <label class="check"><input name="smart" type="checkbox" value="true">启用 Seedream 和 Seedance，出片时使用已获准外发的提示词，可能计费</label>
+            <p class="tip">未开启时使用本地画面试制。预览可核对实际提示词和任务上限。</p>
+          </div>
+          <div class="pair"><label>课名<input name="title" placeholder="可留空，自动取名" maxlength="100"></label>
+            <label>配音<select name="narrator"><option value="local" {{local_disabled}}>内置普通话</option><option value="auto">跟随配置（在线可能计费）</option><option value="silent">静音试制</option></select></label></div>
+          <button id="prepare" type="submit">免费预览分镜</button>
+          <p id="studioStatus" role="status" aria-live="polite"></p>
+        </section>
+      </form>
+      <section id="unitPlan" hidden>
+        <h2>核对讲解与画面</h2>
+        <p id="summary"></p><p id="criteria"></p><ul id="issues"></ul>
+        <div id="unitList"></div>
+        <div class="actions"><button class="secondary" id="previous">上一组</button><button class="secondary" id="more">下一组</button><button id="produce">生成课程</button></div>
+        <p id="submitStatus" role="status"></p>
+      </section>
+      <details class="old-tools"><summary>手动分镜与旧版示例</summary>
+        <form action="/demo" method="post" class="trial">
+          <div>
+            <strong>交班时，怎样让同事接得上？</strong>
+            <p>用内置插画和动画试做一条交班课。无需密钥，试做不调用在线服务。</p>
+            <div class="actions">{{demo_button}}<button type="submit" class="silent-trial">试做本地短片 · 静音</button></div>
+          </div>
+          <div class="trial-art" aria-hidden="true"></div>
+        </form>
+      <form action="/generate" method="post" enctype="multipart/form-data" id="course">
+        <section>
+          <h2>课程任务</h2>
+          <div class="actions" id="examples" hidden>
+            <button type="button" class="secondary" id="example" data-topic="evidence">载入知识讲解示例</button>
+            <button type="button" class="secondary" data-topic="library">图书交接 · 同页案例教学</button>
+            <button type="button" class="secondary" data-topic="supply">书店补货 · 柱状图与循环</button>
+            <button type="button" class="secondary" data-topic="venue">志愿接待 · 行程与对话</button>
+            <button type="button" class="secondary" data-topic="handoff">客户交接动画</button>
+            <button type="button" class="secondary" data-topic="stockroom">物料上架动画</button>
+            <button type="button" class="secondary" data-topic="handouts">会务 · 连续数量动画</button>
+            <button type="button" class="secondary" data-topic="tickets">客服 · 连续状态动画</button>
+            <button type="button" class="secondary" data-topic="printing">会务讲义 · 流程与计算</button>
+          </div>
+          <label
+            >视频标题<input
+              name="title"
+              maxlength="150"
+              placeholder="报完课，怎么确认自己真的报上了？"
+          /></label>
+          <div class="pair">
+            <label>适用对象<input name="audience" required placeholder="首次使用培训系统的员工" /></label>
+            <label
+              >视频类型<select name="video_type">
+                <option>操作演示</option>
+                <option>知识讲解</option>
+                <option>经验分享</option>
+              </select></label
+            >
+          </div>
+          <label
+            >要解决的问题<input name="problem" required placeholder="点击报名后，不清楚是否已经成功"
+          /></label>
+          <label
+            >看完能独立完成什么？<input name="goal" placeholder="找到报名记录，并指出一处成功的证据"
+          /></label>
+        </section>
+        <section>
+          <h2>步骤与素材</h2>
+          <label
+            >操作步骤或讲解要点<textarea
+              name="steps"
+              rows="5"
+              required
+              placeholder="每行一句。用同一个案例，讲清误区、原因和做法，再换一个条件让学员判断。"
+            ></textarea>
+          </label>
+          <label
+            >脱敏截图（可选）<input type="file" name="files" accept="image/png,image/jpeg" multiple
+          /></label>
+          <details id="bindings">
+            <summary>设置逐步素材、判断依据和高亮位置</summary>
+            <div id="rows"></div>
+          </details>
+          <noscript><p>截图会按上传顺序与步骤配对。启用 JavaScript 可以手动指定素材和高亮区域。</p></noscript>
+        </section>
+        <section>
+          <h2>生成设置</h2>
+          <input type="hidden" name="background" value="true" />
+          <label>配音方式<select name="narrator">
+            <option value="auto">自动选择 · 已配置的配音或内置普通话</option>
+            <option value="local" {{local_disabled}}>离线普通话 · 短片也配音</option>
+            <option value="silent">静音预览</option>
+          </select></label>
+          <label>画面风格<select name="visual_style">
+            <option value="">沿用课程风格</option>
+            <option value="illustrated">图解动画</option>
+            <option value="classic">简洁静帧</option>
+          </select></label>
+          <label>图解主题<select name="design_theme">
+            <option value="auto">导演自动选择</option>
+            <option value="business">企业商务</option>
+            <option value="tech">科技蓝图</option>
+            <option value="illustration">明快插画</option>
+            <option value="board">手绘讲义</option>
+            <option value="cinema">情境特写</option>
+            <option value="night">深色演示</option>
+          </select></label>
+          <label>画面素材<select name="media_mode">
+            <option value="default">沿用课程设置</option>
+            <option value="smart">按内容生成插画与动作短片 · 仅限可外发的脱敏课程</option>
+            <option value="auto">仅按预设动作配图与短视频</option>
+            <option value="existing">仅使用本地素材</option>
+            <option value="text_video">动作镜使用文生视频</option>
+          </select></label>
+          <p id="smart-notice" hidden>智能生成会把选中镜头的画面描述（未写时用标题和该镜旁白节选）及动作发送给已配置的方舟服务，可能计费。先估算可查看实际提示词。请先确认内容可外发。</p>
+          <label
+            >目标时长<select name="duration">
+              <option>1-2分钟</option>
+              <option>2-4分钟</option>
+              <option>5-10分钟</option>
+            </select></label
+          >
+          <label class="check"
+            ><input type="checkbox" name="rewrite" value="true" />允许使用已配置的脚本服务润色旁白</label
+          >
+          <p>默认保留原文，包括按钮名和业务术语。材料偏短时默认生成静音预览，可选离线普通话。</p>
+          <div class="actions">
+            <button type="button" class="secondary" id="preview" hidden>免费预览分镜</button>
+            <button type="button" class="secondary" id="estimate" hidden>估算时长</button
+            ><button type="submit">生成微课</button>
+          </div>
+          <output id="budget" aria-live="polite"></output>
+          <div id="board" hidden>
+            <div class="board-nav">
+              <h3 id="board-total"></h3>
+              <div>
+                <button type="button" class="secondary" id="back-shot">上一镜</button>
+                <button type="button" class="secondary" id="next-shot">下一镜</button>
+              </div>
+            </div>
+            <div id="shot-list" role="group" aria-label="选择镜头"></div>
+            <label id="lesson-navigation" hidden>教学页<select id="lesson-page"></select></label>
+            <div id="shot-heading" aria-live="polite"></div>
+            <p id="shot-text"></p>
+            <div id="shot-frames" role="group" aria-label="选择关键帧"></div>
+            <img id="large-frame" alt="" />
+            <p id="shot-reason"></p>
+            <div class="board-nav"><strong id="shot-check"></strong>
+              <button type="button" class="secondary" id="locate-shot">修改原文</button></div>
+            <p id="board-note"></p>
+            <p id="board-checks"></p>
+          </div>
+        </section>
+      </form>
+      </details>
+    </main>
+  </body>
+</html>
