@@ -19,7 +19,7 @@ NOTO = "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/"
 ASSETS = {
     "voice": (
         "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-melo-tts-zh_en.tar.bz2",
-        "e58351ed7149f290a54534538badd4077cdbe6fddc964b24d0bee870415d1514",
+        "826530766943389dad1512371db97997f51676922039268178105d79b5db8217",
     ),
     "python": (
         "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
